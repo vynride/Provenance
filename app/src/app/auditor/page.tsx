@@ -1,8 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { loadSession, saveSession, METRIC_LABELS, type VendorSession } from '@/lib/store';
+import { Button, ButtonLink } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { Eyebrow } from '@/components/Eyebrow';
+import { MonoValue } from '@/components/MonoValue';
+import { StatusPill } from '@/components/StatusPill';
 
 export default function AuditorPage() {
   const [session, setSession] = useState<VendorSession | null>(null);
@@ -38,68 +42,81 @@ export default function AuditorPage() {
 
   if (!session) {
     return (
-      <div className="max-w-2xl mx-auto px-6 py-16 text-center">
-        <h1 className="text-2xl font-semibold">Auditor</h1>
-        <p className="text-muted mt-2">No evaluation found. Run one first.</p>
-        <Link href="/vendor" className="inline-block mt-6 px-5 py-2.5 rounded-lg bg-accent text-white font-medium">Go to vendor →</Link>
+      <div className="mx-auto max-w-[1000px] px-6 py-24 text-center">
+        <Eyebrow className="justify-center">Auditor</Eyebrow>
+        <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Auditor</h1>
+        <p className="mt-3 text-sm text-body">No evaluation found. Run one first.</p>
+        <div className="mt-8 flex justify-center">
+          <ButtonLink href="/vendor" variant="primary">Go to vendor →</ButtonLink>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Auditor review</h1>
-      <p className="text-muted text-sm mt-1">
+    <div className="mx-auto max-w-[1000px] px-6 py-16">
+      <Eyebrow>Auditor</Eyebrow>
+      <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Auditor review</h1>
+      <p className="mt-3 max-w-2xl text-sm text-body">
         Attest that the evaluation ran honestly, then commit the salted results on Midnight.
         You register commitments — never the scores.
       </p>
 
-      <div className="mt-8 rounded-xl border border-border bg-card/60 p-5">
-        <div className="text-sm text-muted">Model</div>
-        <div className="mono">{session.publicCard.modelName}</div>
-        <div className="grid grid-cols-2 gap-4 mt-4 text-xs">
+      <Card className="mt-10 p-6">
+        <Eyebrow>Model</Eyebrow>
+        <div className="mono mt-2 text-ink">{session.publicCard.modelName}</div>
+
+        <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
-            <div className="text-muted">model id</div>
-            <div className="mono break-all">{session.publicCard.modelIdHex}</div>
+            <Eyebrow>model id</Eyebrow>
+            <MonoValue breakAll className="mt-2 block text-xs text-body">
+              {session.publicCard.modelIdHex}
+            </MonoValue>
           </div>
           <div>
-            <div className="text-muted">suite id</div>
-            <div className="mono break-all">{session.publicCard.suiteIdHex}</div>
+            <Eyebrow>suite id</Eyebrow>
+            <MonoValue breakAll className="mt-2 block text-xs text-body">
+              {session.publicCard.suiteIdHex}
+            </MonoValue>
           </div>
         </div>
 
-        <div className="mt-5 text-sm text-muted">Commitments to publish ({session.privatePackage.entries.length})</div>
-        <div className="mt-2 space-y-1.5">
-          {session.privatePackage.entries.map((e) => (
-            <div key={e.metricIdHex} className="flex items-center justify-between text-xs rounded-md bg-background/60 px-3 py-2">
-              <span>{METRIC_LABELS[e.slug]?.label ?? e.slug}</span>
-              <span className="mono text-accent-2">
-                commit({'{'}score, salt{'}'}) → {e.metricIdHex.slice(0, 10)}…
-              </span>
-            </div>
-          ))}
+        <div className="mt-8">
+          <Eyebrow>Commitments to publish ({session.privatePackage.entries.length})</Eyebrow>
+          <div className="mt-3 space-y-1.5">
+            {session.privatePackage.entries.map((e) => (
+              <div
+                key={e.metricIdHex}
+                className="flex items-center justify-between gap-3 rounded-lg border border-hairline bg-canvas-soft px-3 py-2 text-xs"
+              >
+                <span className="text-body">{METRIC_LABELS[e.slug]?.label ?? e.slug}</span>
+                <MonoValue className="text-mute">
+                  commit({'{'}score, salt{'}'}) → {e.metricIdHex.slice(0, 10)}…
+                </MonoValue>
+              </div>
+            ))}
+          </div>
         </div>
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-4 text-xs text-mute">
           Each commitment hides its score behind a random 32-byte salt. Publishing them leaks nothing.
         </p>
-      </div>
+      </Card>
 
-      <div className="mt-6 flex items-center gap-3">
+      <div className="mt-8 flex flex-wrap items-center gap-4">
         {session.contractAddress ? (
           <>
-            <span className="text-accent-2 text-sm">✓ Registered on Midnight</span>
-            <Link href={`/verify/${session.contractAddress}`} className="px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium">
+            <StatusPill tone="proven">✓ Registered on Midnight</StatusPill>
+            <ButtonLink href={`/verify/${session.contractAddress}`} variant="primary">
               Open public card →
-            </Link>
+            </ButtonLink>
           </>
         ) : (
-          <button onClick={register} disabled={registering}
-            className="px-5 py-2.5 rounded-lg bg-accent text-white font-medium disabled:opacity-50">
+          <Button onClick={register} disabled={registering} variant="primary">
             {registering ? 'Committing on-chain… (~50s)' : 'Attest & register on Midnight'}
-          </button>
+          </Button>
         )}
       </div>
-      {error && <div className="mt-4 text-sm text-danger">{error}</div>}
+      {error && <div className="mt-4 text-sm text-sunset">{error}</div>}
     </div>
   );
 }

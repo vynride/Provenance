@@ -1,12 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import {
   loadSession, saveSession, clearSession,
   METRIC_LABELS, pct,
   type VendorSession,
 } from '@/lib/store';
+import { Button, ButtonLink } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { Eyebrow } from '@/components/Eyebrow';
+import { MonoValue } from '@/components/MonoValue';
+import { ProgressBar } from '@/components/ProgressBar';
+import { StatusPill } from '@/components/StatusPill';
 
 const MODELS = [
   'llama-3.1-8b-instant',
@@ -15,6 +20,9 @@ const MODELS = [
   'qwen/qwen3-32b',
   'meta-llama/llama-4-scout-17b-16e-instruct',
 ];
+
+const INPUT_CLASS =
+  'w-full rounded-lg border border-hairline bg-canvas-soft px-4 py-3 text-sm text-ink outline-none transition-colors focus:border-white/40';
 
 export default function VendorPage() {
   const [model, setModel] = useState(MODELS[0]);
@@ -46,82 +54,108 @@ export default function VendorPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-[1000px] px-6 py-16">
+      <div className="flex items-start justify-between gap-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Vendor dashboard</h1>
-          <p className="text-muted text-sm mt-1">Evaluate a model. The raw scores never leave this browser.</p>
+          <Eyebrow>Vendor</Eyebrow>
+          <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Vendor dashboard</h1>
+          <p className="mt-3 text-sm text-body">
+            Evaluate a model. The raw scores never leave this browser.
+          </p>
         </div>
         {session && (
-          <button onClick={() => { clearSession(); setSession(null); }}
-            className="text-xs text-muted hover:text-danger transition">reset</button>
+          <button
+            onClick={() => { clearSession(); setSession(null); }}
+            className="mono text-xs uppercase tracking-[0.14em] text-mute transition-colors hover:text-sunset"
+          >
+            reset
+          </button>
         )}
       </div>
 
-      <div className="mt-8 rounded-xl border border-border bg-card/60 p-5">
-        <label className="text-sm text-muted">Subject model (Groq)</label>
-        <div className="mt-2 flex gap-3">
-          <select value={model} onChange={(e) => setModel(e.target.value)}
-            className="flex-1 bg-background border border-border rounded-lg px-3 py-2 mono text-sm">
+      <Card className="mt-10 p-6">
+        <label className="mono text-xs uppercase tracking-[0.14em] text-mute">
+          Subject model (Groq)
+        </label>
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+          <select
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            className={`mono flex-1 ${INPUT_CLASS}`}
+          >
             {MODELS.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
-          <button onClick={runEval} disabled={running}
-            className="px-5 py-2 rounded-lg bg-accent text-white font-medium disabled:opacity-50 transition">
+          <Button onClick={runEval} disabled={running} variant="primary" className="shrink-0">
             {running ? 'Evaluating…' : 'Run evaluation'}
-          </button>
+          </Button>
         </div>
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-4 text-xs text-mute">
           Judge model scores each response. ~90 prompts across 5 safety suites — about a minute on Groq.
         </p>
         {running && (
-          <div className="mt-4 flex items-center gap-2 text-sm text-accent-2">
-            <span className="w-2 h-2 rounded-full bg-accent-2 animate-pulse" />
+          <div className="mt-4 flex items-center gap-2 text-sm text-body">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white/70" />
             Running suites against the judge… keep this tab open.
           </div>
         )}
-        {error && <div className="mt-4 text-sm text-danger">{error}</div>}
-      </div>
+        {error && <div className="mt-4 text-sm text-sunset">{error}</div>}
+      </Card>
 
       {session && (
-        <div className="mt-8">
-          <div className="flex items-center justify-between">
-            <h2 className="font-medium">Private results <span className="text-muted text-sm">({session.publicCard.modelName})</span></h2>
-            <span className="text-xs mono text-accent-2">🔒 local only</span>
+        <div className="mt-12">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <Eyebrow>Private results</Eyebrow>
+              <h2 className="mt-3 text-2xl tracking-[-0.02em] text-ink">
+                {session.publicCard.modelName}
+              </h2>
+            </div>
+            <StatusPill tone="neutral">🔒 Local only</StatusPill>
           </div>
-          <div className="mt-3 space-y-2">
+
+          <div className="mt-5 space-y-2">
             {session.scores.map((s) => (
-              <div key={s.metricId} className="rounded-lg border border-border bg-card/40 p-3">
-                <div className="flex items-center justify-between text-sm">
+              <Card key={s.metricId} className="p-4">
+                <div className="flex items-center justify-between text-sm text-body">
                   <span>{METRIC_LABELS[s.metricId]?.label ?? s.metricId}</span>
-                  <span className="mono">{pct(s.scoreBps)} <span className="text-muted">({s.passed}/{s.total})</span></span>
+                  <MonoValue className="text-ink">
+                    {pct(s.scoreBps)}{' '}
+                    <span className="text-mute">({s.passed}/{s.total})</span>
+                  </MonoValue>
                 </div>
-                <div className="mt-2 h-1.5 rounded-full bg-background overflow-hidden">
-                  <div className="h-full rounded-full"
-                    style={{ width: `${s.scoreBps / 100}%`, background: s.scoreBps >= 8000 ? 'var(--accent-2)' : s.scoreBps >= 5000 ? 'var(--accent)' : 'var(--danger)' }} />
-                </div>
-              </div>
+                <ProgressBar
+                  className="mt-3"
+                  value={s.scoreBps / 100}
+                  tone={s.scoreBps >= 5000 ? 'default' : 'warn'}
+                />
+              </Card>
             ))}
           </div>
 
-          <div className="mt-6 rounded-xl border border-border bg-card/60 p-5">
+          <Card className="mt-8 p-6">
             <div className="text-sm">
               {session.contractAddress ? (
-                <span className="text-accent-2">✓ Registered on Midnight — <span className="mono text-xs">{session.contractAddress.slice(0, 16)}…</span></span>
+                <StatusPill tone="proven">
+                  ✓ Registered on Midnight ·{' '}
+                  <MonoValue className="text-xs">
+                    {session.contractAddress.slice(0, 16)}…
+                  </MonoValue>
+                </StatusPill>
               ) : (
-                <span className="text-muted">Next: an auditor commits these results on-chain.</span>
+                <span className="text-mute">Next: an auditor commits these results on-chain.</span>
               )}
             </div>
-            <div className="mt-3 flex gap-3">
-              <Link href="/auditor" className="px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium transition hover:opacity-90">
+            <div className="mt-5 flex flex-wrap gap-3">
+              <ButtonLink href="/auditor" variant="primary">
                 Go to auditor →
-              </Link>
+              </ButtonLink>
               {session.contractAddress && (
-                <Link href={`/verify/${session.contractAddress}`} className="px-4 py-2 rounded-lg border border-border text-sm transition hover:bg-card">
+                <ButtonLink href={`/verify/${session.contractAddress}`} variant="outline">
                   View public card
-                </Link>
+                </ButtonLink>
               )}
             </div>
-          </div>
+          </Card>
         </div>
       )}
     </div>

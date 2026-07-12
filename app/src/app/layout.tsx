@@ -1,36 +1,59 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400"] });
 
 export const metadata: Metadata = {
   title: "ProofCard — ZK Model Cards on Midnight",
   description: "Prove your AI model passed safety evals without revealing the scores.",
 };
 
+const NAV = [
+  { href: "/vendor", label: "Vendor" },
+  { href: "/auditor", label: "Auditor" },
+  { href: "/verify", label: "Verify" },
+];
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        <header className="border-b border-border/60 backdrop-blur sticky top-0 z-10">
-          <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-              <span className="inline-block w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_12px] shadow-accent" />
+    <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-canvas text-body font-sans">
+        <header className="sticky top-0 z-10 border-b border-hairline bg-canvas/90 backdrop-blur">
+          <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-6">
+            <Link
+              href="/"
+              className="mono text-sm uppercase tracking-[0.14em] text-ink"
+            >
               ProofCard
             </Link>
-            <nav className="flex items-center gap-1 text-sm">
-              <Link href="/vendor" className="px-3 py-1.5 rounded-md hover:bg-card text-muted hover:text-foreground transition">Vendor</Link>
-              <Link href="/auditor" className="px-3 py-1.5 rounded-md hover:bg-card text-muted hover:text-foreground transition">Auditor</Link>
-              <Link href="/verify" className="px-3 py-1.5 rounded-md hover:bg-card text-muted hover:text-foreground transition">Verify</Link>
+            <nav className="flex items-center gap-6 text-sm">
+              {NAV.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="text-mute transition-colors hover:text-ink"
+                >
+                  {l.label}
+                </Link>
+              ))}
             </nav>
           </div>
         </header>
+
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-border/60 py-6 text-center text-xs text-muted">
-          ProofCard · zero-knowledge model cards on Midnight · local devnet
+
+        <footer className="border-t border-hairline">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-6 py-12 sm:flex-row sm:items-center sm:justify-between">
+            <span className="mono text-xs uppercase tracking-[0.14em] text-mute">
+              ProofCard
+            </span>
+            <span className="text-sm text-mute">
+              Zero-knowledge model cards on Midnight · local devnet
+            </span>
+          </div>
         </footer>
       </body>
     </html>
