@@ -22,7 +22,7 @@ export default function VerifyIndex() {
       <Eyebrow>Verify</Eyebrow>
       <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Verify a model card</h1>
       <p className="mt-3 text-sm text-body">
-        Enter a ProofCard contract address to see its verified claims.
+        Enter a model card address to view its verified safety claims.
       </p>
 
       <Card className="mt-10 p-6">
@@ -33,7 +33,7 @@ export default function VerifyIndex() {
           <input
             value={addr}
             onChange={(e) => setAddr(e.target.value)}
-            placeholder="contract address (hex)"
+            placeholder="Model card address"
             className={`mono flex-1 ${INPUT_CLASS}`}
           />
           <Button type="submit" variant="primary" className="shrink-0">Verify</Button>
@@ -42,9 +42,9 @@ export default function VerifyIndex() {
         {sessionAddr && (
           <button
             onClick={() => router.push(`/verify/${sessionAddr}`)}
-            className="mt-4 text-sm text-body transition-colors hover:text-ink"
+            className="mt-4 text-sm text-breeze transition-colors hover:text-ink"
           >
-            → Open your session&apos;s registered model
+            View your registered model card
           </button>
         )}
       </Card>

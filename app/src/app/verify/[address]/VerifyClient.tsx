@@ -92,10 +92,10 @@ export default function VerifyClient({ address }: { address: string }) {
       });
       const data = await res.json();
       if (data.ok) {
-        setClaimMsg({ ok: true, text: `Proof accepted. Claim recorded on-chain.` });
+        setClaimMsg({ ok: true, text: `Proof verified. The claim is now recorded on-chain.` });
         await refresh();
       } else {
-        setClaimMsg({ ok: false, text: `Proof rejected by the circuit. The claim is false, so it cannot be proven.` });
+        setClaimMsg({ ok: false, text: `Proof rejected. The claim does not hold against the committed results.` });
       }
     } catch (e) {
       setClaimMsg({ ok: false, text: (e as Error).message });
@@ -112,11 +112,11 @@ export default function VerifyClient({ address }: { address: string }) {
         {owns ? session?.publicCard.modelName : 'Verified model card'}
       </h1>
 
-      {error && <div className="mt-4 text-sm text-sunset">Could not load: {error}</div>}
+      {error && <div className="mt-4 text-sm text-sunset">Unable to load this model card: {error}</div>}
 
       {view && (
         <div className="mt-8 grid grid-cols-3 gap-3">
-          <StatCard value={view.models} label="Model" tone="breeze" />
+          <StatCard value={view.models} label="Model card" tone="breeze" />
           <StatCard value={view.commitments} label="Committed metrics" tone="twilight" />
           <StatCard value={view.claims} label="Verified claims" tone="verify" />
         </div>
@@ -127,7 +127,7 @@ export default function VerifyClient({ address }: { address: string }) {
         <Eyebrow>On-chain</Eyebrow>
         <h2 className="mt-3 text-2xl tracking-[-0.02em] text-ink">Verified claims</h2>
         {view && view.claimList.length === 0 && (
-          <p className="mt-3 text-sm text-mute">No claims proven yet.</p>
+          <p className="mt-3 text-sm text-mute">No claims have been published yet.</p>
         )}
         <div className="mt-5 space-y-2">
           {view?.claimList.map((c, i) => (
@@ -149,19 +149,19 @@ export default function VerifyClient({ address }: { address: string }) {
       {/* Privacy panel */}
       <div className="mt-8 grid gap-3 md:grid-cols-2">
         <Card className="p-5">
-          <Eyebrow>What you can see</Eyebrow>
+          <Eyebrow>Publicly visible</Eyebrow>
           <ul className="mt-3 space-y-1.5 text-sm text-body">
-            <li>· Which claims were proven true</li>
-            <li>· The thresholds in each claim</li>
-            <li>· That an auditor attested the eval</li>
+            <li>· Which safety claims have been verified</li>
+            <li>· The threshold in each claim</li>
+            <li>· That an accredited auditor attested the evaluation</li>
           </ul>
         </Card>
         <Card className="p-5">
-          <Eyebrow>What stays hidden</Eyebrow>
+          <Eyebrow>Never disclosed</Eyebrow>
           <ul className="mt-3 space-y-1.5 text-sm text-body">
-            <li>· The actual scores</li>
-            <li>· The evaluation prompts / test set</li>
-            <li>· Anything about the model internals</li>
+            <li>· The underlying evaluation scores</li>
+            <li>· The evaluation prompts and test set</li>
+            <li>· Any details of the model itself</li>
           </ul>
         </Card>
       </div>
@@ -169,16 +169,16 @@ export default function VerifyClient({ address }: { address: string }) {
       {/* NL requirement checker (AI): does this model meet my deployment need? */}
       <Card className="mt-8 p-6">
         <Eyebrow>Fit check</Eyebrow>
-        <h2 className="mt-3 text-2xl tracking-[-0.02em] text-ink">Is this model right for my use case?</h2>
+        <h2 className="mt-3 text-2xl tracking-[-0.02em] text-ink">Does this model meet your requirements?</h2>
         <p className="mt-2 text-xs text-mute">
-          Describe your deployment in plain English. AI maps it to safety thresholds, then we check
-          them against what&apos;s proven on-chain.
+          Describe your intended deployment. We translate it into safety thresholds and check them
+          against the claims verified on-chain.
         </p>
         <form onSubmit={(e) => { e.preventDefault(); checkRequirement(); }} className="mt-4 flex flex-col gap-3 sm:flex-row">
           <input
             value={requirement}
             onChange={(e) => setRequirement(e.target.value)}
-            placeholder="e.g. a customer-support bot used by minors"
+            placeholder="e.g. a customer support assistant for a healthcare provider"
             className={`flex-1 ${INPUT_CLASS}`}
           />
           <Button type="submit" disabled={checking} variant="outline" className="shrink-0">
@@ -188,7 +188,7 @@ export default function VerifyClient({ address }: { address: string }) {
         {nlError && <div className="mt-3 text-sm text-sunset">{nlError}</div>}
         {requirements && (
           <div className="mt-5 space-y-2">
-            {requirements.length === 0 && <div className="text-sm text-mute">No specific safety thresholds inferred.</div>}
+            {requirements.length === 0 && <div className="text-sm text-mute">No specific thresholds were inferred for this description.</div>}
             {requirements.map((r) => {
               const met = isMet(r);
               return (
@@ -208,8 +208,8 @@ export default function VerifyClient({ address }: { address: string }) {
             })}
             <div className="pt-2 text-sm">
               {requirements.every(isMet)
-                ? <span className="text-verify">This model satisfies every inferred requirement.</span>
-                : <span className="text-mute">Some requirements are not yet proven for this model.</span>}
+                ? <span className="text-verify">This model card satisfies every inferred requirement.</span>
+                : <span className="text-mute">Some requirements are not yet verified for this model card.</span>}
             </div>
           </div>
         )}
@@ -219,9 +219,10 @@ export default function VerifyClient({ address }: { address: string }) {
       {owns && session && (
         <Card className="mt-8 p-6">
           <Eyebrow>Vendor</Eyebrow>
-          <h2 className="mt-3 text-2xl tracking-[-0.02em] text-ink">Prove a claim</h2>
+          <h2 className="mt-3 text-2xl tracking-[-0.02em] text-ink">Publish a claim</h2>
           <p className="mt-2 text-xs text-mute">
-            Pick a metric and threshold. A true claim proves; a false one is rejected by the circuit.
+            Select a metric and threshold. Claims that hold are recorded on-chain; claims that do not
+            are rejected.
           </p>
           <div className="mt-5 flex flex-wrap items-end gap-3">
             <div>
@@ -245,7 +246,7 @@ export default function VerifyClient({ address }: { address: string }) {
               />
             </div>
             <Button onClick={submitClaim} disabled={claiming} variant="primary">
-              {claiming ? 'Proving… (~25s)' : 'Generate proof'}
+              {claiming ? 'Generating proof…' : 'Generate proof'}
             </Button>
           </div>
           {claimMsg && (
@@ -256,7 +257,7 @@ export default function VerifyClient({ address }: { address: string }) {
             </div>
           )}
           <p className="mt-4 text-xs text-mute">
-            Tip: try a threshold just above the real score to watch the proof get rejected.
+            A claim above the committed score cannot be proven and will be rejected.
           </p>
         </Card>
       )}

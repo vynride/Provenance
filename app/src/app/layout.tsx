@@ -52,7 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               ProofCard
             </span>
             <span className="text-sm text-mute">
-              Zero-knowledge model cards on Midnight · local devnet
+              Zero-knowledge safety attestation for AI models
             </span>
           </div>
         </footer>

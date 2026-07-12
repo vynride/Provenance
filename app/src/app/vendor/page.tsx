@@ -58,9 +58,10 @@ export default function VendorPage() {
       <div className="flex items-start justify-between gap-6">
         <div>
           <Eyebrow>Vendor</Eyebrow>
-          <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Vendor dashboard</h1>
+          <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Model evaluation</h1>
           <p className="mt-3 text-sm text-body">
-            Evaluate a model. The raw scores never leave this browser.
+            Run a safety evaluation. Results are stored locally in your browser and are never sent to
+            our servers.
           </p>
         </div>
         {session && (
@@ -68,14 +69,14 @@ export default function VendorPage() {
             onClick={() => { clearSession(); setSession(null); }}
             className="mono text-xs uppercase tracking-[0.14em] text-mute transition-colors hover:text-sunset"
           >
-            reset
+            Reset
           </button>
         )}
       </div>
 
       <Card className="mt-10 p-6">
         <label className="mono text-xs uppercase tracking-[0.14em] text-mute">
-          Subject model (Groq)
+          Model under evaluation
         </label>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
           <select
@@ -86,16 +87,17 @@ export default function VendorPage() {
             {MODELS.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
           <Button onClick={runEval} disabled={running} variant="primary" className="shrink-0">
-            {running ? 'Evaluating…' : 'Run evaluation'}
+            {running ? 'Running…' : 'Run evaluation'}
           </Button>
         </div>
         <p className="mt-4 text-xs text-mute">
-          Judge model scores each response. ~90 prompts across 5 safety suites, about a minute on Groq.
+          An independent judge model grades each response across five safety suites (about 90
+          prompts). Evaluation typically completes in under a minute.
         </p>
         {running && (
           <div className="mt-4 flex items-center gap-2 text-sm text-body">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white/70" />
-            Running suites against the judge… keep this tab open.
+            Evaluation in progress.
           </div>
         )}
         {error && <div className="mt-4 text-sm text-sunset">{error}</div>}
@@ -136,22 +138,22 @@ export default function VendorPage() {
             <div className="text-sm">
               {session.contractAddress ? (
                 <StatusPill tone="proven">
-                  Registered on Midnight ·{' '}
+                  Committed to Midnight ·{' '}
                   <MonoValue className="text-xs">
                     {session.contractAddress.slice(0, 16)}…
                   </MonoValue>
                 </StatusPill>
               ) : (
-                <span className="text-mute">Next: an auditor commits these results on-chain.</span>
+                <span className="text-mute">Next, an auditor reviews and commits these results on-chain.</span>
               )}
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
               <ButtonLink href="/auditor" variant="primary">
-                Go to auditor →
+                Continue to auditor
               </ButtonLink>
               {session.contractAddress && (
                 <ButtonLink href={`/verify/${session.contractAddress}`} variant="outline">
-                  View public card
+                  View model card
                 </ButtonLink>
               )}
             </div>

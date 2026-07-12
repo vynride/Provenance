@@ -44,10 +44,10 @@ export default function AuditorPage() {
     return (
       <div className="mx-auto max-w-[1000px] px-6 py-24 text-center">
         <Eyebrow className="justify-center">Auditor</Eyebrow>
-        <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Auditor</h1>
-        <p className="mt-3 text-sm text-body">No evaluation found. Run one first.</p>
+        <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Auditor review</h1>
+        <p className="mt-3 text-sm text-body">No evaluation is available. Run an evaluation to continue.</p>
         <div className="mt-8 flex justify-center">
-          <ButtonLink href="/vendor" variant="primary">Go to vendor →</ButtonLink>
+          <ButtonLink href="/vendor" variant="primary">Go to evaluation</ButtonLink>
         </div>
       </div>
     );
@@ -58,8 +58,8 @@ export default function AuditorPage() {
       <Eyebrow>Auditor</Eyebrow>
       <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Auditor review</h1>
       <p className="mt-3 max-w-2xl text-sm text-body">
-        Attest that the evaluation ran honestly, then commit the salted results on Midnight.
-        You register commitments, never the scores.
+        Review the evaluation and record commitments to the results on Midnight. Only commitments are
+        published; the underlying scores are never disclosed.
       </p>
 
       <Card className="mt-10 p-6">
@@ -68,13 +68,13 @@ export default function AuditorPage() {
 
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
-            <Eyebrow>model id</Eyebrow>
+            <Eyebrow>Model ID</Eyebrow>
             <MonoValue breakAll className="mt-2 block text-xs text-body">
               {session.publicCard.modelIdHex}
             </MonoValue>
           </div>
           <div>
-            <Eyebrow>suite id</Eyebrow>
+            <Eyebrow>Suite ID</Eyebrow>
             <MonoValue breakAll className="mt-2 block text-xs text-body">
               {session.publicCard.suiteIdHex}
             </MonoValue>
@@ -90,29 +90,28 @@ export default function AuditorPage() {
                 className="flex items-center justify-between gap-3 rounded-lg border border-hairline bg-canvas-soft px-3 py-2 text-xs"
               >
                 <span className="text-body">{METRIC_LABELS[e.slug]?.label ?? e.slug}</span>
-                <MonoValue className="text-mute">
-                  commit({'{'}score, salt{'}'}) → {e.metricIdHex.slice(0, 10)}…
-                </MonoValue>
+                <MonoValue className="text-mute">{e.metricIdHex.slice(0, 16)}…</MonoValue>
               </div>
             ))}
           </div>
         </div>
         <p className="mt-4 text-xs text-mute">
-          Each commitment hides its score behind a random 32-byte salt. Publishing them leaks nothing.
+          Each commitment is bound to a random 32-byte salt, so published commitments do not reveal
+          the underlying scores.
         </p>
       </Card>
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
         {session.contractAddress ? (
           <>
-            <StatusPill tone="proven">Registered on Midnight</StatusPill>
+            <StatusPill tone="proven">Committed to Midnight</StatusPill>
             <ButtonLink href={`/verify/${session.contractAddress}`} variant="primary">
-              Open public card →
+              View model card
             </ButtonLink>
           </>
         ) : (
           <Button onClick={register} disabled={registering} variant="primary">
-            {registering ? 'Committing on-chain… (~50s)' : 'Attest & register on Midnight'}
+            {registering ? 'Committing on-chain…' : 'Attest and commit'}
           </Button>
         )}
       </div>
