@@ -7,6 +7,7 @@ import { Card } from '@/components/Card';
 import { Eyebrow } from '@/components/Eyebrow';
 import { MonoValue } from '@/components/MonoValue';
 import { StatusPill } from '@/components/StatusPill';
+import { Stepper } from '@/components/Stepper';
 
 export default function AuditorPage() {
   const [session, setSession] = useState<VendorSession | null>(null);
@@ -55,6 +56,7 @@ export default function AuditorPage() {
 
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-16">
+      <Stepper current={2} contractAddress={session.contractAddress} />
       <Eyebrow>Auditor</Eyebrow>
       <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Auditor review</h1>
       <p className="mt-3 max-w-2xl text-sm text-body">

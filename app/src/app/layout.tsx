@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { ButtonLink } from "@/components/Button";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400"] });
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 const NAV = [
-  { href: "/vendor", label: "Vendor" },
-  { href: "/auditor", label: "Auditor" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#trust", label: "Trust model" },
+  { href: "/#use-cases", label: "Use cases" },
   { href: "/verify", label: "Verify" },
 ];
 
@@ -31,15 +33,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               ProofCard
             </Link>
             <nav className="flex items-center gap-6 text-sm">
-              {NAV.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="text-mute transition-colors hover:text-breeze"
-                >
-                  {l.label}
-                </Link>
-              ))}
+              <div className="hidden items-center gap-6 md:flex">
+                {NAV.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className="text-mute transition-colors hover:text-breeze"
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+              <ButtonLink href="/vendor" variant="primary" className="px-3 py-1.5 text-xs">
+                Launch app
+              </ButtonLink>
             </nav>
           </div>
         </header>

@@ -8,6 +8,7 @@ import { Eyebrow } from '@/components/Eyebrow';
 import { MonoValue } from '@/components/MonoValue';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
+import { Stepper } from '@/components/Stepper';
 
 interface ClaimRow { metricIdHex: string; threshold: number; atLeast: boolean }
 interface LedgerView { models: number; commitments: number; claims: number; claimList: ClaimRow[] }
@@ -106,6 +107,7 @@ export default function VerifyClient({ address }: { address: string }) {
 
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-16">
+      {owns && <Stepper current={3} contractAddress={address} />}
       <Eyebrow>Verified model card</Eyebrow>
       <div className="mono mt-3 break-all text-xs text-mute">contract {address}</div>
       <h1 className="mt-3 text-4xl tracking-[-0.03em] text-ink">

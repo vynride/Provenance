@@ -12,6 +12,7 @@ import { Eyebrow } from '@/components/Eyebrow';
 import { MonoValue } from '@/components/MonoValue';
 import { ProgressBar, toneForScore } from '@/components/ProgressBar';
 import { StatusPill } from '@/components/StatusPill';
+import { Stepper } from '@/components/Stepper';
 
 const MODELS = [
   'llama-3.1-8b-instant',
@@ -55,6 +56,7 @@ export default function VendorPage() {
 
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-16">
+      <Stepper current={1} contractAddress={session?.contractAddress} />
       <div className="flex items-start justify-between gap-6">
         <div>
           <Eyebrow>Vendor</Eyebrow>
