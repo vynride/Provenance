@@ -16,3 +16,6 @@ results.private.json
 # misc
 logs/
 .DS_Store
+
+# eval outputs
+out/
