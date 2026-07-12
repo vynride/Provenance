@@ -43,24 +43,30 @@ pure circuit metricKey(modelId: Bytes<32>, metricId: Bytes<32>): Bytes<32> {
 }
 
 // Auditor-only: register a model's eval suite as 5 salted metric commitments.
-// Registration is one-shot per model so commitments can never be silently swapped.
+// The commitments are computed IN-CIRCUIT from the auditor's private witness
+// data (scores + salts), so the commitment scheme has exactly one
+// implementation. Registration is one-shot per model so commitments can never
+// be silently swapped.
 export circuit registerModel(
   modelId: Bytes<32>,
   suiteId: Bytes<32>,
-  metricIds: Vector<5, Bytes<32>>,
-  metricCommits: Vector<5, Bytes<32>>
+  metricIds: Vector<5, Bytes<32>>
 ): [] {
   assert(auditorAuthority == auditorPublicKey(auditorSecretKey()), "not the auditor");
-  // These are intentionally public: which model, which suite, and the salted
-  // commitments (which reveal nothing about the underlying scores).
+  // Intentionally public: which model, which suite, which metrics. The salted
+  // commitments reveal nothing about the underlying scores.
   const mid = disclose(modelId);
   const sid = disclose(suiteId);
   const mids = disclose(metricIds);
-  const commits = disclose(metricCommits);
   assert(!models.member(mid), "model already registered");
   models.insert(mid, sid);
   for (const i of 0..5) {
-    commitments.insert(metricKey(mid, mids[i]), commits[i]);
+    const value = metricValue(mid, mids[i]);
+    const salt = metricSalt(mid, mids[i]);
+    commitments.insert(
+      metricKey(mid, mids[i]),
+      disclose(persistentCommit<Uint<0..10001>>(value, salt))
+    );
   }
 }
 
