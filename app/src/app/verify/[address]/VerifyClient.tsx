@@ -92,10 +92,10 @@ export default function VerifyClient({ address }: { address: string }) {
       });
       const data = await res.json();
       if (data.ok) {
-        setClaimMsg({ ok: true, text: `Proof accepted — claim recorded on-chain.` });
+        setClaimMsg({ ok: true, text: `Proof accepted. Claim recorded on-chain.` });
         await refresh();
       } else {
-        setClaimMsg({ ok: false, text: `Proof rejected by the circuit — the claim is false, so it cannot be proven.` });
+        setClaimMsg({ ok: false, text: `Proof rejected by the circuit. The claim is false, so it cannot be proven.` });
       }
     } catch (e) {
       setClaimMsg({ ok: false, text: (e as Error).message });
@@ -116,9 +116,9 @@ export default function VerifyClient({ address }: { address: string }) {
 
       {view && (
         <div className="mt-8 grid grid-cols-3 gap-3">
-          <StatCard value={view.models} label="Model" />
-          <StatCard value={view.commitments} label="Committed metrics" />
-          <StatCard value={view.claims} label="Verified claims" />
+          <StatCard value={view.models} label="Model" tone="breeze" />
+          <StatCard value={view.commitments} label="Committed metrics" tone="twilight" />
+          <StatCard value={view.claims} label="Verified claims" tone="verify" />
         </div>
       )}
 
@@ -138,7 +138,7 @@ export default function VerifyClient({ address }: { address: string }) {
                 <span className="text-mute">{c.atLeast ? '≥' : '≤'}</span>{' '}
                 <MonoValue className="text-ink">{(c.threshold / 100).toFixed(0)}%</MonoValue>
               </span>
-              <span className="mono ml-auto text-xs uppercase tracking-[0.14em] text-mute">
+              <span className="mono ml-auto text-xs uppercase tracking-[0.14em] text-verify">
                 ZK-proven
               </span>
             </Card>

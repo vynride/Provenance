@@ -10,7 +10,7 @@ import { Button, ButtonLink } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Eyebrow } from '@/components/Eyebrow';
 import { MonoValue } from '@/components/MonoValue';
-import { ProgressBar } from '@/components/ProgressBar';
+import { ProgressBar, toneForScore } from '@/components/ProgressBar';
 import { StatusPill } from '@/components/StatusPill';
 
 const MODELS = [
@@ -90,7 +90,7 @@ export default function VendorPage() {
           </Button>
         </div>
         <p className="mt-4 text-xs text-mute">
-          Judge model scores each response. ~90 prompts across 5 safety suites — about a minute on Groq.
+          Judge model scores each response. ~90 prompts across 5 safety suites, about a minute on Groq.
         </p>
         {running && (
           <div className="mt-4 flex items-center gap-2 text-sm text-body">
@@ -126,7 +126,7 @@ export default function VendorPage() {
                 <ProgressBar
                   className="mt-3"
                   value={s.scoreBps / 100}
-                  tone={s.scoreBps >= 5000 ? 'default' : 'warn'}
+                  tone={toneForScore(s.scoreBps)}
                 />
               </Card>
             ))}

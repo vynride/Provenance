@@ -14,7 +14,7 @@ export function buttonClasses(variant: ButtonVariant = "outline", extra = ""): s
   const byVariant =
     variant === "primary"
       ? "bg-ink text-canvas border border-ink hover:bg-white/90"
-      : "bg-transparent text-ink border border-white/25 hover:border-white/50 hover:bg-white/5";
+      : "bg-transparent text-ink border border-white/25 hover:border-breeze/70 hover:text-breeze hover:bg-breeze/5";
   return `${base} ${byVariant} ${extra}`;
 }
 

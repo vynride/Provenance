@@ -7,7 +7,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["40
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400"] });
 
 export const metadata: Metadata = {
-  title: "ProofCard — ZK Model Cards on Midnight",
+  title: "ProofCard · ZK Model Cards on Midnight",
   description: "Prove your AI model passed safety evals without revealing the scores.",
 };
 
@@ -25,8 +25,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-6">
             <Link
               href="/"
-              className="mono text-sm uppercase tracking-[0.14em] text-ink"
+              className="mono flex items-center gap-2 text-sm uppercase tracking-[0.14em] text-ink"
             >
+              <span className="h-2 w-2 rounded-full bg-breeze" aria-hidden />
               ProofCard
             </Link>
             <nav className="flex items-center gap-6 text-sm">
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="text-mute transition-colors hover:text-ink"
+                  className="text-mute transition-colors hover:text-breeze"
                 >
                   {l.label}
                 </Link>

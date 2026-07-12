@@ -14,13 +14,15 @@
   --body: #dadbdf;
   --mute: #7d8187;
 
-  /* Accents (used with restraint — sunset = failure/warning) */
+  /* Vibrant in-palette accents (no gradients; from DESIGN.md) */
   --accent-sunset: #ff7a17;
   --accent-sunset-soft: #ffc285;
   --accent-dusk: #7c3aed;
+  --accent-twilight: #c4b5fd;
+  --accent-breeze: #a0c3ec;
 
-  /* Restrained, desaturated success for on-chain "proven" checkmarks */
-  --accent-verify: #86b8a0;
+  /* Success for on-chain "proven" state */
+  --accent-verify: #4fd1a5;
 }
 
 @theme inline {
@@ -37,6 +39,8 @@
   --color-sunset: var(--accent-sunset);
   --color-sunset-soft: var(--accent-sunset-soft);
   --color-dusk: var(--accent-dusk);
+  --color-twilight: var(--accent-twilight);
+  --color-breeze: var(--accent-breeze);
   --color-verify: var(--accent-verify);
 
   --font-sans: var(--font-inter);

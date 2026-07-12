@@ -59,7 +59,7 @@ export default function AuditorPage() {
       <h1 className="mt-4 text-4xl tracking-[-0.03em] text-ink">Auditor review</h1>
       <p className="mt-3 max-w-2xl text-sm text-body">
         Attest that the evaluation ran honestly, then commit the salted results on Midnight.
-        You register commitments — never the scores.
+        You register commitments, never the scores.
       </p>
 
       <Card className="mt-10 p-6">
