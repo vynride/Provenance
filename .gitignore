@@ -1,0 +1,18 @@
+# local chain tooling (own git repo, cloned separately)
+midnight-local-dev/
+
+# deps & builds
+node_modules/
+.next/
+dist/
+contract/managed/
+
+# secrets & private eval data
+.env
+.env.local
+*.private.json
+results.private.json
+
+# misc
+logs/
+.DS_Store

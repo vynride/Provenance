@@ -1,0 +1,124 @@
+pragma language_version >= 0.22;
+
+import CompactStandardLibrary;
+
+// ProofCard — ZK model cards.
+// An auditor registers salted commitments to a model's eval scores (basis
+// points, 0..10000). The score values never appear on-chain. Anyone holding
+// the private values+salts (the vendor) can later prove threshold claims
+// ("metric >= 9500") in zero knowledge; verified claims are recorded in the
+// public ledger so verifiers only need the indexer, never proof blobs.
+
+export struct ClaimRecord {
+  modelId: Bytes<32>,
+  metricId: Bytes<32>,
+  threshold: Uint<0..10001>,
+  atLeast: Boolean,
+}
+
+// --- public state ---
+export ledger auditorAuthority: Bytes<32>;            // hash-derived auditor "public key"
+export ledger models: Map<Bytes<32>, Bytes<32>>;      // modelId -> suiteId
+export ledger commitments: Map<Bytes<32>, Bytes<32>>; // metricKey -> persistentCommit(value, salt)
+export ledger claims: Map<Bytes<32>, ClaimRecord>;    // claimId -> verified claim
+export ledger claimCount: Counter;
+
+// --- private inputs (bodies live in TypeScript, data never leaves the caller) ---
+witness auditorSecretKey(): Bytes<32>;
+witness metricValue(modelId: Bytes<32>, metricId: Bytes<32>): Uint<0..10001>;
+witness metricSalt(modelId: Bytes<32>, metricId: Bytes<32>): Bytes<32>;
+
+constructor() {
+  // The deploying party is the auditor: their authority is a domain-separated
+  // hash of a secret key that never leaves their machine.
+  auditorAuthority = disclose(auditorPublicKey(auditorSecretKey()));
+}
+
+pure circuit auditorPublicKey(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "proofcard:auditor:v1"), sk]);
+}
+
+pure circuit metricKey(modelId: Bytes<32>, metricId: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "proofcard:metric:v1"), modelId, metricId]);
+}
+
+// Auditor-only: register a model's eval suite as 5 salted metric commitments.
+// Registration is one-shot per model so commitments can never be silently swapped.
+export circuit registerModel(
+  modelId: Bytes<32>,
+  suiteId: Bytes<32>,
+  metricIds: Vector<5, Bytes<32>>,
+  metricCommits: Vector<5, Bytes<32>>
+): [] {
+  assert(auditorAuthority == auditorPublicKey(auditorSecretKey()), "not the auditor");
+  // These are intentionally public: which model, which suite, and the salted
+  // commitments (which reveal nothing about the underlying scores).
+  const mid = disclose(modelId);
+  const sid = disclose(suiteId);
+  const mids = disclose(metricIds);
+  const commits = disclose(metricCommits);
+  assert(!models.member(mid), "model already registered");
+  models.insert(mid, sid);
+  for (const i of 0..5) {
+    commitments.insert(metricKey(mid, mids[i]), commits[i]);
+  }
+}
+
+// No auth: only someone holding the true (value, salt) can satisfy the
+// commitment equation — possession of the private data is the authorization.
+export circuit claimAtLeast(
+  modelId: Bytes<32>,
+  metricId: Bytes<32>,
+  threshold: Uint<0..10001>
+): [] {
+  recordClaim(modelId, metricId, threshold, true);
+}
+
+export circuit claimAtMost(
+  modelId: Bytes<32>,
+  metricId: Bytes<32>,
+  threshold: Uint<0..10001>
+): [] {
+  recordClaim(modelId, metricId, threshold, false);
+}
+
+circuit recordClaim(
+  modelId: Bytes<32>,
+  metricId: Bytes<32>,
+  threshold: Uint<0..10001>,
+  atLeast: Boolean
+): [] {
+  // The claim statement (model, metric, threshold, direction) is public by
+  // design — that's the selective disclosure. The value and salt are not.
+  const mid = disclose(modelId);
+  const met = disclose(metricId);
+  const thr = disclose(threshold);
+  assert(models.member(mid), "model not registered");
+  const key = metricKey(mid, met);
+  assert(commitments.member(key), "metric not committed");
+
+  const value = metricValue(mid, met);
+  const salt = metricSalt(mid, met);
+  assert(
+    commitments.lookup(key) == persistentCommit<Uint<0..10001>>(value, salt),
+    "value does not match audited commitment"
+  );
+
+  if (atLeast) {
+    assert(value >= threshold, "claim is false: value below threshold");
+  } else {
+    assert(value <= threshold, "claim is false: value above threshold");
+  }
+
+  const direction = atLeast ? pad(32, "proofcard:claim:ge:v1") : pad(32, "proofcard:claim:le:v1");
+  const claimId = persistentHash<Vector<4, Bytes<32>>>(
+    [direction, mid, met, thr as Field as Bytes<32>]
+  );
+  claims.insert(claimId, ClaimRecord {
+    modelId: mid,
+    metricId: met,
+    threshold: thr,
+    atLeast: atLeast,
+  });
+  claimCount.increment(1);
+}
