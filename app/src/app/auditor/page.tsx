@@ -105,7 +105,7 @@ export default function AuditorPage() {
       <div className="mt-8 flex flex-wrap items-center gap-4">
         {session.contractAddress ? (
           <>
-            <StatusPill tone="proven">✓ Registered on Midnight</StatusPill>
+            <StatusPill tone="proven">Registered on Midnight</StatusPill>
             <ButtonLink href={`/verify/${session.contractAddress}`} variant="primary">
               Open public card →
             </ButtonLink>

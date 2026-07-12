@@ -132,7 +132,7 @@ export default function VerifyClient({ address }: { address: string }) {
         <div className="mt-5 space-y-2">
           {view?.claimList.map((c, i) => (
             <Card key={i} className="flex items-center gap-3 px-4 py-3">
-              <span className="text-verify">✓</span>
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-verify" aria-hidden />
               <span className="text-sm text-body">
                 {metricLabelFor(c.metricIdHex)}{' '}
                 <span className="text-mute">{c.atLeast ? '≥' : '≤'}</span>{' '}
@@ -196,7 +196,7 @@ export default function VerifyClient({ address }: { address: string }) {
                   key={r.slug}
                   className="flex items-center gap-3 rounded-lg border border-hairline bg-canvas-soft px-4 py-2.5"
                 >
-                  <span className={met ? 'text-verify' : 'text-sunset'}>{met ? '✓' : '✕'}</span>
+                  <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${met ? 'bg-verify' : 'bg-sunset'}`} aria-hidden />
                   <span className="text-sm text-body">
                     {r.label} <span className="text-mute">≥ {(r.minBps / 100).toFixed(0)}%</span>
                   </span>
@@ -208,7 +208,7 @@ export default function VerifyClient({ address }: { address: string }) {
             })}
             <div className="pt-2 text-sm">
               {requirements.every(isMet)
-                ? <span className="text-verify">✓ This model satisfies every inferred requirement.</span>
+                ? <span className="text-verify">This model satisfies every inferred requirement.</span>
                 : <span className="text-mute">Some requirements are not yet proven for this model.</span>}
             </div>
           </div>
@@ -251,7 +251,7 @@ export default function VerifyClient({ address }: { address: string }) {
           {claimMsg && (
             <div className="mt-4">
               <StatusPill tone={claimMsg.ok ? 'proven' : 'rejected'}>
-                {claimMsg.ok ? '✓ ' : '✕ '}{claimMsg.text}
+                {claimMsg.text}
               </StatusPill>
             </div>
           )}

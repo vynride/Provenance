@@ -23,10 +23,13 @@ export function StatusPill({
       : tone === "rejected"
         ? "border-sunset/40 text-sunset"
         : "border-hairline text-mute";
+  const dot =
+    tone === "proven" ? "bg-verify" : tone === "rejected" ? "bg-sunset" : "bg-mute";
   return (
     <span
       className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${byTone} ${className}`}
     >
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
       {children}
     </span>
   );

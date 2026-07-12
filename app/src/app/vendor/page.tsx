@@ -110,7 +110,7 @@ export default function VendorPage() {
                 {session.publicCard.modelName}
               </h2>
             </div>
-            <StatusPill tone="neutral">🔒 Local only</StatusPill>
+            <StatusPill tone="neutral">Local only</StatusPill>
           </div>
 
           <div className="mt-5 space-y-2">
@@ -136,7 +136,7 @@ export default function VendorPage() {
             <div className="text-sm">
               {session.contractAddress ? (
                 <StatusPill tone="proven">
-                  ✓ Registered on Midnight ·{' '}
+                  Registered on Midnight ·{' '}
                   <MonoValue className="text-xs">
                     {session.contractAddress.slice(0, 16)}…
                   </MonoValue>
