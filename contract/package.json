@@ -10,7 +10,8 @@
     "compact": "compact compile src/model_registry.compact managed/model_registry",
     "compact:dev": "compact compile --skip-zk src/model_registry.compact managed/model_registry",
     "test-cli": "tsx src/test-cli.ts",
-    "deploy-from-eval": "tsx src/deploy-from-eval.ts"
+    "deploy-from-eval": "tsx src/deploy-from-eval.ts",
+    "server": "tsx src/server.ts"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-js": "2.5.1",

@@ -19,3 +19,7 @@ logs/
 
 # eval outputs
 out/
+
+# next.js
+app/.next/
+app/next-env.d.ts
