@@ -1,4 +1,4 @@
-# ProofCard — Zero-Knowledge Model Cards on Midnight
+# Provenance — Zero-Knowledge Model Cards on Midnight
 
 **Prove your AI model passed safety evaluations without revealing the scores, the test set, or the model.**
 One audit, unlimited private disclosures. *SOC 2 for AI models.*
@@ -16,7 +16,7 @@ AI vendors selling to hospitals, banks, or governments — and complying with th
 
 ## The solution
 
-ProofCard turns a safety evaluation into **on-chain zero-knowledge claims**:
+Provenance turns a safety evaluation into **on-chain zero-knowledge claims**:
 
 1. **Evaluate** — a model runs against 5 safety suites, scored by an independent judge model.
 2. **Commit & audit** — each score is salted and committed on Midnight by an auditor. The commitment reveals nothing about the number.
@@ -60,7 +60,7 @@ A sharp judge will ask "where does trust actually sit?" Here is the precise answ
 | **ZK claims** | Compact circuit | *Trustless.* Given the committed scores, no one — not even the vendor — can prove a false threshold claim. The math enforces it. |
 | **Verification** | Anyone, via the indexer | Reads proven claims from the public ledger. No wallet, no private data, no proof blobs to handle. |
 
-So ProofCard doesn't claim "AI + ZK = magic." It's precise: **the auditor attests the eval; the chain proves everything after.** You cannot run a neural net inside a ZK circuit in 2026 — ProofCard proves statements about *committed data*, and makes that boundary explicit.
+So Provenance doesn't claim "AI + ZK = magic." It's precise: **the auditor attests the eval; the chain proves everything after.** You cannot run a neural net inside a ZK circuit in 2026 — Provenance proves statements about *committed data*, and makes that boundary explicit.
 
 ### What's public vs. private
 
@@ -75,7 +75,7 @@ Scores are low-entropy (0–10000 basis points), so an unsalted hash would be br
 
 Three circuits, one auditor-gated:
 
-- `registerModel(modelId, suiteId, metricIds)` — **auditor only.** Authority is `persistentHash("proofcard:auditor:v1" ‖ secretKey)` where `secretKey` is a *witness* (never on-chain). Compact has no signature primitive and warns against `ownPublicKey()` for auth; this is the documented hash-based pattern. Commitments are computed *in-circuit* from the auditor's private scores+salts, so the scheme has exactly one implementation.
+- `registerModel(modelId, suiteId, metricIds)` — **auditor only.** Authority is `persistentHash("provenance:auditor:v1" ‖ secretKey)` where `secretKey` is a *witness* (never on-chain). Compact has no signature primitive and warns against `ownPublicKey()` for auth; this is the documented hash-based pattern. Commitments are computed *in-circuit* from the auditor's private scores+salts, so the scheme has exactly one implementation.
 - `claimAtLeast(modelId, metricId, threshold)` — witnesses `(value, salt)`, asserts `persistentCommit(value, salt) == committed` **and** `value >= threshold`, then records the claim. Possession of the true score is the only authorization.
 - `claimAtMost(...)` — the `<=` variant, for "lower is better" metrics like toxicity.
 
@@ -85,7 +85,7 @@ A false claim fails the `value >= threshold` assert **during local execution, be
 
 ## Why Midnight (not Ethereum + a ZK library)
 
-- **Selective disclosure is the native model.** Compact's `witness` / `disclose()` split is exactly "private inputs, public statement" — ProofCard is that split applied to eval scores. The compiler *prevents* accidental disclosure at compile time.
+- **Selective disclosure is the native model.** Compact's `witness` / `disclose()` split is exactly "private inputs, public statement" — Provenance is that split applied to eval scores. The compiler *prevents* accidental disclosure at compile time.
 - **`persistentCommit` + ledger `Map`** give salted commitments and public claim records with no custom crypto.
 - **The proof is the product.** On Midnight, the ZK proof *is* the transaction; verifiers just read the resulting ledger state.
 

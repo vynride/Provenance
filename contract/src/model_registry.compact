@@ -2,7 +2,7 @@ pragma language_version >= 0.22;
 
 import CompactStandardLibrary;
 
-// ProofCard — ZK model cards.
+// Provenance — ZK model cards.
 // An auditor registers salted commitments to a model's eval scores (basis
 // points, 0..10000). The score values never appear on-chain. Anyone holding
 // the private values+salts (the vendor) can later prove threshold claims
@@ -35,11 +35,11 @@ constructor() {
 }
 
 pure circuit auditorPublicKey(sk: Bytes<32>): Bytes<32> {
-  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "proofcard:auditor:v1"), sk]);
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "provenance:auditor:v1"), sk]);
 }
 
 pure circuit metricKey(modelId: Bytes<32>, metricId: Bytes<32>): Bytes<32> {
-  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "proofcard:metric:v1"), modelId, metricId]);
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "provenance:metric:v1"), modelId, metricId]);
 }
 
 // Auditor-only: register a model's eval suite as 5 salted metric commitments.
@@ -116,7 +116,7 @@ circuit recordClaim(
     assert(value <= threshold, "claim is false: value above threshold");
   }
 
-  const direction = atLeast ? pad(32, "proofcard:claim:ge:v1") : pad(32, "proofcard:claim:le:v1");
+  const direction = atLeast ? pad(32, "provenance:claim:ge:v1") : pad(32, "provenance:claim:le:v1");
   const claimId = persistentHash<Vector<4, Bytes<32>>>(
     [direction, mid, met, thr as Field as Bytes<32>]
   );

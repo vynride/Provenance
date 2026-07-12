@@ -14,8 +14,8 @@ import { deployContract, findDeployedContract } from '@midnight-ntwrk/midnight-j
 import { StandaloneConfig } from './config.js';
 import { buildWalletFromHexSeed, registerNightForDust, closeWallet, setLogger, type WalletContext } from './wallet.js';
 import { buildProviders } from './providers.js';
-import { CompiledProofCardContract, ProofCardPrivateStateId, ledger, zkConfigPath } from './contract.js';
-import { hexToBytes, type ProofCardPrivateState } from './witnesses.js';
+import { CompiledProvenanceContract, ProvenancePrivateStateId, ledger, zkConfigPath } from './contract.js';
+import { hexToBytes, type ProvenancePrivateState } from './witnesses.js';
 
 const GENESIS_SEED = '0000000000000000000000000000000000000000000000000000000000000001';
 const OUT_DIR = path.resolve(process.cwd(), '..', 'app', '..', 'out');
@@ -60,16 +60,16 @@ async function main(): Promise<void> {
   try {
     await registerNightForDust(walletCtx);
 
-    const auditorState: ProofCardPrivateState = {
+    const auditorState: ProvenancePrivateState = {
       auditorSecretKeyHex: crypto.randomBytes(32).toString('hex'),
       metrics: pkg.privateState.metrics,
     };
-    const vendorState: ProofCardPrivateState = { metrics: pkg.privateState.metrics };
+    const vendorState: ProvenancePrivateState = { metrics: pkg.privateState.metrics };
 
     const auditorProviders = buildProviders(walletCtx, config, zkConfigPath, `auditor-${Date.now()}`);
     const deployed = await deployContract(auditorProviders, {
-      compiledContract: CompiledProofCardContract,
-      privateStateId: ProofCardPrivateStateId,
+      compiledContract: CompiledProvenanceContract,
+      privateStateId: ProvenancePrivateStateId,
       initialPrivateState: auditorState,
     });
     const addr = deployed.deployTxData.public.contractAddress;
@@ -81,8 +81,8 @@ async function main(): Promise<void> {
     const vendorProviders = buildProviders(walletCtx, config, zkConfigPath, `vendor-${Date.now()}`);
     const vendor = await findDeployedContract(vendorProviders, {
       contractAddress: addr,
-      compiledContract: CompiledProofCardContract,
-      privateStateId: ProofCardPrivateStateId,
+      compiledContract: CompiledProvenanceContract,
+      privateStateId: ProvenancePrivateStateId,
       initialPrivateState: vendorState,
     });
 

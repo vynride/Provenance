@@ -12,7 +12,7 @@ export function Hero() {
           <span className="text-twilight">Without disclosing the results.</span>
         </h1>
         <p className="mt-8 max-w-2xl text-lg leading-relaxed text-body">
-          ProofCard evaluates a model against a standardized safety suite, records cryptographic
+          Provenance evaluates a model against a standardized safety suite, records cryptographic
           commitments to the results on Midnight, and lets you publish{" "}
           <span className="text-breeze">verifiable claims</span> (for example, jailbreak resistance
           ≥ 95%) that customers and regulators can confirm independently. Your scores, test set, and

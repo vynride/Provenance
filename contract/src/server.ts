@@ -1,5 +1,5 @@
 /**
- * ProofCard chain sidecar — a long-running Node service that owns ONE warm,
+ * Provenance chain sidecar — a long-running Node service that owns ONE warm,
  * synced Midnight wallet and exposes the chain operations over HTTP. The
  * Next.js app calls these endpoints; keeping the wallet SDK out of the web
  * framework avoids the WS-subscription teardown that breaks sync there.
@@ -21,8 +21,8 @@ import { deployContract, findDeployedContract } from '@midnight-ntwrk/midnight-j
 import { StandaloneConfig } from './config.js';
 import { buildWalletFromHexSeed, registerNightForDust, setLogger, type WalletContext } from './wallet.js';
 import { buildProviders } from './providers.js';
-import { CompiledProofCardContract, ProofCardPrivateStateId, ledger, zkConfigPath } from './contract.js';
-import { hexToBytes, type ProofCardPrivateState } from './witnesses.js';
+import { CompiledProvenanceContract, ProvenancePrivateStateId, ledger, zkConfigPath } from './contract.js';
+import { hexToBytes, type ProvenancePrivateState } from './witnesses.js';
 
 const GENESIS_SEED = process.env.GENESIS_SEED ?? '0000000000000000000000000000000000000000000000000000000000000001';
 const PORT = Number(process.env.PORT ?? 8787);
@@ -52,10 +52,10 @@ async function register(b: {
   modelIdHex: string; suiteIdHex: string; metricIdsHex: string[]; metrics: Metrics;
 }): Promise<{ contractAddress: string }> {
   const ctx = await getWallet();
-  const auditorState: ProofCardPrivateState = { auditorSecretKeyHex, metrics: b.metrics };
+  const auditorState: ProvenancePrivateState = { auditorSecretKeyHex, metrics: b.metrics };
   const deployed = await deployContract(providersFor(ctx, 'auditor'), {
-    compiledContract: CompiledProofCardContract,
-    privateStateId: ProofCardPrivateStateId,
+    compiledContract: CompiledProvenanceContract,
+    privateStateId: ProvenancePrivateStateId,
     initialPrivateState: auditorState,
   });
   const contractAddress = deployed.deployTxData.public.contractAddress;
@@ -73,11 +73,11 @@ async function claim(b: {
   threshold: number; atLeast: boolean; metrics: Metrics;
 }): Promise<{ ok: boolean; error?: string }> {
   const ctx = await getWallet();
-  const vendorState: ProofCardPrivateState = { metrics: b.metrics };
+  const vendorState: ProvenancePrivateState = { metrics: b.metrics };
   const contract = await findDeployedContract(providersFor(ctx, 'vendor'), {
     contractAddress: b.contractAddress,
-    compiledContract: CompiledProofCardContract,
-    privateStateId: ProofCardPrivateStateId,
+    compiledContract: CompiledProvenanceContract,
+    privateStateId: ProvenancePrivateStateId,
     initialPrivateState: vendorState,
   });
   const modelId = hexToBytes(b.modelIdHex);
@@ -150,7 +150,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, async () => {
-  logger.info(`ProofCard chain sidecar on http://localhost:${PORT} — warming wallet...`);
+  logger.info(`Provenance chain sidecar on http://localhost:${PORT} — warming wallet...`);
   await getWallet();
   logger.info('Wallet warm. Ready.');
 });

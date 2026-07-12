@@ -39,7 +39,7 @@ export interface VendorSession {
   contractAddress?: string;
 }
 
-const KEY = 'proofcard.session';
+const KEY = 'provenance.session';
 
 export function saveSession(s: VendorSession): void {
   localStorage.setItem(KEY, JSON.stringify(s));

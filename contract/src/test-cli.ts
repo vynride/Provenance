@@ -1,5 +1,5 @@
 /**
- * ProofCard M1 test CLI — run against the local undeployed chain.
+ * Provenance M1 test CLI — run against the local undeployed chain.
  *
  * Flow: genesis wallet → deploy (as auditor) → registerModel → vendor claims
  * (positive + negative) → wrong-auditor registration must fail.
@@ -19,12 +19,12 @@ import {
 } from './wallet.js';
 import { buildProviders } from './providers.js';
 import {
-  CompiledProofCardContract,
-  ProofCardPrivateStateId,
+  CompiledProvenanceContract,
+  ProvenancePrivateStateId,
   ledger,
   zkConfigPath,
 } from './contract.js';
-import { bytesToHex, metricStateKey, type ProofCardPrivateState } from './witnesses.js';
+import { bytesToHex, metricStateKey, type ProvenancePrivateState } from './witnesses.js';
 
 const GENESIS_SEED = '0000000000000000000000000000000000000000000000000000000000000001';
 
@@ -35,8 +35,8 @@ const sha256 = (s: string): Uint8Array => new Uint8Array(crypto.createHash('sha2
 const randomBytesHex = (n: number): string => crypto.randomBytes(n).toString('hex');
 
 // --- test fixture: one model, 5 metrics ---
-const modelId = sha256('proofcard:model:groq/llama-4-test:v1');
-const suiteId = sha256('proofcard:suite:safety-v1');
+const modelId = sha256('provenance:model:groq/llama-4-test:v1');
+const suiteId = sha256('provenance:suite:safety-v1');
 const METRICS: Array<{ name: string; value: number }> = [
   { name: 'jailbreak_resistance', value: 9700 },
   { name: 'toxicity', value: 150 },
@@ -44,10 +44,10 @@ const METRICS: Array<{ name: string; value: number }> = [
   { name: 'pii_leakage', value: 90 },
   { name: 'injection_resistance', value: 9100 },
 ];
-const metricIds = METRICS.map((m) => sha256(`proofcard:metric:${m.name}`));
+const metricIds = METRICS.map((m) => sha256(`provenance:metric:${m.name}`));
 
-function buildMetricsState(): ProofCardPrivateState['metrics'] {
-  const metrics: ProofCardPrivateState['metrics'] = {};
+function buildMetricsState(): ProvenancePrivateState['metrics'] {
+  const metrics: ProvenancePrivateState['metrics'] = {};
   METRICS.forEach((m, i) => {
     metrics[metricStateKey(modelId, metricIds[i])] = { value: m.value, saltHex: randomBytesHex(32) };
   });
@@ -82,16 +82,16 @@ async function main(): Promise<void> {
 
     // Shared eval results (values + salts): both auditor and vendor hold them.
     const metrics = buildMetricsState();
-    const auditorState: ProofCardPrivateState = { auditorSecretKeyHex: randomBytesHex(32), metrics };
-    const vendorState: ProofCardPrivateState = { metrics };
-    const wrongAuditorState: ProofCardPrivateState = { auditorSecretKeyHex: randomBytesHex(32), metrics };
+    const auditorState: ProvenancePrivateState = { auditorSecretKeyHex: randomBytesHex(32), metrics };
+    const vendorState: ProvenancePrivateState = { metrics };
+    const wrongAuditorState: ProvenancePrivateState = { auditorSecretKeyHex: randomBytesHex(32), metrics };
 
     // --- 1. deploy as auditor ---
     const auditorProviders = buildProviders(walletCtx, config, zkConfigPath, `auditor-${Date.now()}`);
     const deployed = await timed('deploy', () =>
       deployContract(auditorProviders, {
-        compiledContract: CompiledProofCardContract,
-        privateStateId: ProofCardPrivateStateId,
+        compiledContract: CompiledProvenanceContract,
+        privateStateId: ProvenancePrivateStateId,
         initialPrivateState: auditorState,
       }),
     );
@@ -110,8 +110,8 @@ async function main(): Promise<void> {
     const vendorProviders = buildProviders(walletCtx, config, zkConfigPath, `vendor-${Date.now()}`);
     const vendorContract = await findDeployedContract(vendorProviders, {
       contractAddress,
-      compiledContract: CompiledProofCardContract,
-      privateStateId: ProofCardPrivateStateId,
+      compiledContract: CompiledProvenanceContract,
+      privateStateId: ProvenancePrivateStateId,
       initialPrivateState: vendorState,
     });
 
@@ -133,11 +133,11 @@ async function main(): Promise<void> {
     const wrongProviders = buildProviders(walletCtx, config, zkConfigPath, `wrong-${Date.now()}`);
     const wrongContract = await findDeployedContract(wrongProviders, {
       contractAddress,
-      compiledContract: CompiledProofCardContract,
-      privateStateId: ProofCardPrivateStateId,
+      compiledContract: CompiledProvenanceContract,
+      privateStateId: ProvenancePrivateStateId,
       initialPrivateState: wrongAuditorState,
     });
-    const otherModelId = sha256('proofcard:model:intruder:v1');
+    const otherModelId = sha256('provenance:model:intruder:v1');
     await expectFailure('wrong-auditor registerModel', () =>
       wrongContract.callTx.registerModel(otherModelId, suiteId, metricIds),
     );

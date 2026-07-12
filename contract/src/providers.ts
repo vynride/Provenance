@@ -7,13 +7,13 @@ import { levelPrivateStateProvider } from '@midnight-ntwrk/midnight-js-level-pri
 import { ttlOneHour } from '@midnight-ntwrk/midnight-js-utils';
 import type { Config } from './config.js';
 import type { WalletContext } from './wallet.js';
-import type { ProofCardCircuits, ProofCardPrivateStateId } from './contract.js';
-import type { ProofCardPrivateState } from './witnesses.js';
+import type { ProvenanceCircuits, ProvenancePrivateStateId } from './contract.js';
+import type { ProvenancePrivateState } from './witnesses.js';
 
-export type ProofCardProviders = MidnightProviders<
-  ProofCardCircuits,
-  ProofCardPrivateStateId,
-  ProofCardPrivateState
+export type ProvenanceProviders = MidnightProviders<
+  ProvenanceCircuits,
+  ProvenancePrivateStateId,
+  ProvenancePrivateState
 >;
 
 /** Bridge a WalletFacade (testkit wallet) to the midnight-js provider interfaces. */
@@ -40,16 +40,16 @@ export function buildProviders(
   config: Config,
   zkConfigPath: string,
   storeSuffix: string,
-): ProofCardProviders {
-  const zkConfigProvider = new NodeZkConfigProvider<ProofCardCircuits>(zkConfigPath);
+): ProvenanceProviders {
+  const zkConfigProvider = new NodeZkConfigProvider<ProvenanceCircuits>(zkConfigPath);
   const wallet = walletProviderFrom(ctx);
 
   return {
     privateStateProvider: levelPrivateStateProvider({
-      privateStateStoreName: `proofcard-${storeSuffix}`,
+      privateStateStoreName: `provenance-${storeSuffix}`,
       privateStoragePasswordProvider: () => 'Pr00fCard!Dev#Local2x',
-      accountId: `proofcard-${storeSuffix}`,
-    }) as ProofCardProviders['privateStateProvider'],
+      accountId: `provenance-${storeSuffix}`,
+    }) as ProvenanceProviders['privateStateProvider'],
     publicDataProvider: indexerPublicDataProvider(config.indexer, config.indexerWS),
     zkConfigProvider,
     proofProvider: httpClientProofProvider(config.proofServer, zkConfigProvider),

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ── ProofCard design tokens — xAI-inspired, from DESIGN.md ────────────── */
+/* ── Provenance design tokens — xAI-inspired, from DESIGN.md ────────────── */
 :root {
   /* Surface */
   --canvas: #0a0a0a;

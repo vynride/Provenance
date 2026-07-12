@@ -28,7 +28,7 @@ export function Problem() {
             makes it valuable, or protect your work and fail the review.
           </p>
           <p className="leading-relaxed text-ink">
-            ProofCard resolves it with attestations that are{" "}
+            Provenance resolves it with attestations that are{" "}
             <span className="text-verify">publicly verifiable</span> yet reveal nothing beyond the
             claim itself.
           </p>

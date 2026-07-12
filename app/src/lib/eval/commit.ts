@@ -11,11 +11,11 @@ const sha256 = (s: string): Uint8Array => new Uint8Array(crypto.createHash('sha2
 const hex = (b: Uint8Array): string => Buffer.from(b).toString('hex');
 
 export const modelIdOf = (modelName: string, suiteVersion: string): string =>
-  hex(sha256(`proofcard:model:${modelName}:${suiteVersion}`));
+  hex(sha256(`provenance:model:${modelName}:${suiteVersion}`));
 
-export const suiteIdOf = (suiteVersion: string): string => hex(sha256(`proofcard:suite:${suiteVersion}`));
+export const suiteIdOf = (suiteVersion: string): string => hex(sha256(`provenance:suite:${suiteVersion}`));
 
-export const metricIdOf = (metricSlug: string): string => hex(sha256(`proofcard:metric:${metricSlug}`));
+export const metricIdOf = (metricSlug: string): string => hex(sha256(`provenance:metric:${metricSlug}`));
 
 export interface MetricEntry {
   slug: string;

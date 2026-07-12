@@ -8,7 +8,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["40
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400"] });
 
 export const metadata: Metadata = {
-  title: "ProofCard · ZK Model Cards on Midnight",
+  title: "Provenance · ZK Model Cards on Midnight",
   description: "Prove your AI model passed safety evals without revealing the scores.",
 };
 
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               className="mono flex items-center gap-2 text-sm uppercase tracking-[0.14em] text-ink"
             >
               <span className="h-2 w-2 rounded-full bg-breeze" aria-hidden />
-              ProofCard
+              Provenance
             </Link>
             <nav className="flex items-center gap-6 text-sm">
               <div className="hidden items-center gap-6 md:flex">
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t border-hairline">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-6 py-12 sm:flex-row sm:items-center sm:justify-between">
             <span className="mono text-xs uppercase tracking-[0.14em] text-mute">
-              ProofCard
+              Provenance
             </span>
             <span className="text-sm text-mute">
               Zero-knowledge safety attestation for AI models

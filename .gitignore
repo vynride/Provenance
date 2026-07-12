@@ -13,6 +13,9 @@ contract/managed/
 *.private.json
 results.private.json
 
+# local private-state store (LevelDB: auditor keys, metric values+salts)
+contract/midnight-level-db/
+
 # misc
 logs/
 .DS_Store

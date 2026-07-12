@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ProofCard — bring up the full local stack.
+# Provenance — bring up the full local stack.
 #   ./start.sh          start everything (chain + sidecar + web)
 #   ./start.sh stop     stop chain containers
 # Prereqs: Docker, Node 22+, Compact compiler, GROQ_API_KEY in ./.env
@@ -32,7 +32,7 @@ echo "▶ 4/4  Starting web app on :3000…"
 WEB_PID=$!
 
 echo ""
-echo "✅ ProofCard is up:  http://localhost:3000"
+echo "✅ Provenance is up:  http://localhost:3000"
 echo "   sidecar pid $SIDECAR_PID · web pid $WEB_PID · Ctrl+C to stop both"
 trap 'kill $SIDECAR_PID $WEB_PID 2>/dev/null || true' INT TERM
 wait
