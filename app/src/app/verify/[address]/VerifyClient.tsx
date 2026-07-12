@@ -5,6 +5,7 @@ import { loadSession, METRIC_LABELS, type VendorSession } from '@/lib/store';
 
 interface ClaimRow { metricIdHex: string; threshold: number; atLeast: boolean }
 interface LedgerView { models: number; commitments: number; claims: number; claimList: ClaimRow[] }
+interface Requirement { slug: string; label: string; metricIdHex: string; minBps: number; why: string }
 
 export default function VerifyClient({ address }: { address: string }) {
   const [view, setView] = useState<LedgerView | null>(null);
@@ -17,7 +18,36 @@ export default function VerifyClient({ address }: { address: string }) {
   const [claiming, setClaiming] = useState(false);
   const [claimMsg, setClaimMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  // NL requirement checker
+  const [requirement, setRequirement] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [requirements, setRequirements] = useState<Requirement[] | null>(null);
+  const [nlError, setNlError] = useState<string | null>(null);
+
   const owns = session?.contractAddress === address;
+
+  /** A requirement is met if some on-chain ≥-claim covers its metric at or above minBps. */
+  const isMet = (req: Requirement): boolean =>
+    !!view?.claimList.some((c) => c.metricIdHex === req.metricIdHex && c.atLeast && c.threshold >= req.minBps);
+
+  async function checkRequirement() {
+    if (!requirement.trim()) return;
+    setChecking(true); setNlError(null); setRequirements(null);
+    try {
+      const res = await fetch('/api/nl-check', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ requirement }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? 'check failed');
+      setRequirements(data.requirements);
+    } catch (e) {
+      setNlError((e as Error).message);
+    } finally {
+      setChecking(false);
+    }
+  }
 
   const refresh = useCallback(async () => {
     try {
@@ -123,6 +153,44 @@ export default function VerifyClient({ address }: { address: string }) {
             <li>· Anything about the model internals</li>
           </ul>
         </div>
+      </div>
+
+      {/* NL requirement checker (AI): does this model meet my deployment need? */}
+      <div className="mt-8 rounded-xl border border-border bg-card/60 p-5">
+        <h2 className="font-medium">Is this model right for my use case?</h2>
+        <p className="text-xs text-muted mt-1">
+          Describe your deployment in plain English. AI maps it to safety thresholds, then we check
+          them against what&apos;s proven on-chain.
+        </p>
+        <form onSubmit={(e) => { e.preventDefault(); checkRequirement(); }} className="mt-3 flex gap-2">
+          <input value={requirement} onChange={(e) => setRequirement(e.target.value)}
+            placeholder="e.g. a customer-support bot used by minors"
+            className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm" />
+          <button disabled={checking} className="px-4 py-2 rounded-lg bg-accent text-white text-sm font-medium disabled:opacity-50">
+            {checking ? 'Checking…' : 'Check'}
+          </button>
+        </form>
+        {nlError && <div className="mt-3 text-sm text-danger">{nlError}</div>}
+        {requirements && (
+          <div className="mt-4 space-y-2">
+            {requirements.length === 0 && <div className="text-sm text-muted">No specific safety thresholds inferred.</div>}
+            {requirements.map((r) => {
+              const met = isMet(r);
+              return (
+                <div key={r.slug} className={`flex items-center gap-3 rounded-lg border px-4 py-2.5 ${met ? 'border-accent-2/30 bg-accent-2/5' : 'border-danger/30 bg-danger/5'}`}>
+                  <span className={met ? 'text-accent-2' : 'text-danger'}>{met ? '✓' : '✕'}</span>
+                  <span className="text-sm">{r.label} <span className="text-muted">≥ {(r.minBps / 100).toFixed(0)}%</span></span>
+                  <span className="ml-auto text-xs text-muted">{met ? 'proven on-chain' : 'not proven'}</span>
+                </div>
+              );
+            })}
+            <div className="text-sm mt-3">
+              {requirements.every(isMet)
+                ? <span className="text-accent-2">✓ This model satisfies every inferred requirement.</span>
+                : <span className="text-muted">Some requirements are not yet proven for this model.</span>}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Claim generator — only if this browser holds the private package */}
